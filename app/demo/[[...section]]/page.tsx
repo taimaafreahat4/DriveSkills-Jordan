@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation"
+import { isDemoEnabled } from "@/lib/demo-mode"
 import { DashboardOverview } from "@/components/dashboard-overview"
 import { DashboardShell } from "@/components/dashboard-shell"
 import DrivingGame from "@/app/dashboard/game2/page"
@@ -19,7 +20,7 @@ function sampleAppointment(type: string, days: number) {
 }
 
 export default async function DemoPage({ params }: { params: Promise<{ section?: string[] }> }) {
-  if (process.env.NODE_ENV !== "development") notFound()
+  if (!isDemoEnabled()) notFound()
 
   const { section = [] } = await params
   if (section.length > 1) notFound()

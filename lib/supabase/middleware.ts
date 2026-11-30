@@ -1,8 +1,9 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isDemoEnabled } from '@/lib/demo-mode'
 
 export async function updateSession(request: NextRequest) {
-  if (process.env.NODE_ENV === 'development' && /^(?:\/|\/demo(?:\/.*)?)$/.test(request.nextUrl.pathname)) {
+  if (isDemoEnabled() && /^(?:\/|\/demo(?:\/.*)?)$/.test(request.nextUrl.pathname)) {
     return NextResponse.next()
   }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL

@@ -1,3 +1,5 @@
+import { isDemoEnabled } from "@/lib/demo-mode";
+
 function demoReply(question) {
   if (/فيديو|تحليل|video|analysis/iu.test(question)) {
     return "افتحي Practical Test وجربي خطوات الوجه والحزام، الاصطفاف، وتحليل الطريق. بوضع العرض العلامات أمثلة جاهزة والفيديو ما بينرفع.";
@@ -21,7 +23,7 @@ export async function POST(request) {
     return Response.json({ error: "رسائل المحادثة غير صالحة." }, { status: 400 });
   }
   if (!apiKey) {
-    if (process.env.NODE_ENV === "development" && payload.demo === true) {
+    if (isDemoEnabled() && payload.demo === true) {
       const question = messages.findLast((message) => message.role === "user")?.content ?? "";
       return Response.json({ reply: "رد تجريبي · " + demoReply(question) });
     }

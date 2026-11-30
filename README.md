@@ -71,6 +71,10 @@ The app uses **Next.js, React, TypeScript, and Tailwind CSS**. Authentication an
 
 Keep `.env.local` on your machine. Configure the same environment variables in the hosting service before deploying. The database isolates results per signed-in driver. Official exam scores would require server-enforced scoring and an authorized examiner workflow.
 
+## Host the demo on Vercel
+
+Import this repository in [Vercel](https://vercel.com/new), keep the **Next.js** preset, and add `DRIVESKILLS_PUBLIC_DEMO=1` in the project's environment variables before deploying. Open the domain Vercel assigns after the build. The hosted demo uses sample scores and can provide sample chat without Supabase or Groq keys.
+
 ## Production
 
 ```bash
@@ -78,7 +82,7 @@ npm run build
 npm start
 ```
 
-Production opens the public homepage and requires an account for protected pages. Live video analysis depends on the availability and upload limits of the configured services. The demo exercises the interface with fixture data.
+Production opens the public homepage by default. With `DRIVESKILLS_PUBLIC_DEMO=1`, it opens the public demo instead. Account pages and real dashboard data still require Supabase. Live video analysis depends on the availability and upload limits of the configured services. The demo exercises the interface with fixture data.
 
 ## Repository structure
 
