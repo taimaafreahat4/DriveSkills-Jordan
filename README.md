@@ -2,6 +2,24 @@
 
 DriveSkills is a Yarmouk University graduation project for Jordanian driving exam preparation and practical evaluation. It brings theory resources, a driving simulator, appointment booking, and video-based assessment together in one web app.
 
+## Quick start
+
+1. Install [Node.js](https://nodejs.org/) **20.9 or newer**. The installer includes npm.
+2. [Download the project ZIP](https://github.com/taimaafreahat4/DriveSkills-Jordan/archive/refs/heads/main.zip) and extract it. You can also use **Code → Download ZIP** on GitHub.
+3. Open the extracted `DriveSkills-Jordan-main` folder in VS Code. Select **Terminal → New Terminal** and check that the terminal is in the folder that contains `package.json`.
+4. Run these commands in order. Wait for the first command to finish before running the second.
+
+   ```bash
+   npm ci
+   npm run dev
+   ```
+
+5. Keep the terminal open and visit [http://localhost:3000](http://localhost:3000). If Next.js prints a different local address, open the address shown in the terminal.
+
+The dashboard opens in **demo mode**. You can explore appointments, the driving game, sample video scores, and sample chat without creating an account or entering API keys. Use [live mode](#configure-live-mode) to set up sign-in, persistent data, real video analysis, and Groq chat.
+
+On Windows, if PowerShell blocks `npm.ps1`, run `npm.cmd ci` and `npm.cmd run dev` instead. To stop the server, press **Ctrl+C** in the terminal.
+
 ## Features
 
 | Feature | What it does |
@@ -43,17 +61,6 @@ The app uses **Next.js, React, TypeScript, and Tailwind CSS**. Authentication an
 | [Parking](https://huggingface.co/spaces/shahednazzal/parking) | Parking alignment and stability |
 | [Road driving](https://huggingface.co/spaces/shahednazzal/road_model) | Road-driving criteria |
 | [Groq](https://console.groq.com/docs/quickstart) | Chat responses |
-
-## Run the local demo
-
-Install Node.js 20.9 or newer and run these commands from the repository folder.
-
-```bash
-npm ci
-npm run dev
-```
-
-Open [localhost:3000](http://localhost:3000/demo). The development homepage also opens the demo directly. No account or API key is needed to explore the dashboard, appointments, driving game, sample video scores, or sample chat. Demo bookings are temporary and the demo is available only in development.
 
 ## Configure live mode
 
