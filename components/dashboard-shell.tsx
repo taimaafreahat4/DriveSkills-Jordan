@@ -41,12 +41,17 @@ const navItems = [
 export function DashboardShell({
   user,
   children,
+  demo = false,
 }: {
   user: { id: string; email: string; fullName: string }
   children: React.ReactNode
+  demo?: boolean
 }) {
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const items = demo
+    ? navItems.map((item) => ({ ...item, href: item.href.replace("/dashboard", "/demo") }))
+    : navItems
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -79,7 +84,7 @@ export function DashboardShell({
 
 
         <div className="flex h-16 items-center justify-between border-b border-border px-4">
-          <Link href="/dashboard" className="flex items-center gap-2">
+          <Link href={demo ? "/demo" : "/dashboard"} className="flex items-center gap-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
               <CarFront className="h-4 w-4 text-primary-foreground" />
             </div>
@@ -106,7 +111,7 @@ export function DashboardShell({
         {/* Nav */}
         <nav className="flex-1 overflow-y-auto p-3">
           <ul className="flex flex-col gap-1">
-            {navItems.map((item) => {
+            {items.map((item) => {
               const isActive = pathname === item.href
               return (
                 <li key={item.href}>
@@ -141,7 +146,7 @@ export function DashboardShell({
               {user.email}
             </p>
           </div>
-          <form action={signOut}>
+          {demo ? <Link href="/auth/login" className="block px-3 py-2 text-sm">Account sign-in</Link> : <form action={signOut}>
             <Button
               type="submit"
               variant="ghost"
@@ -151,7 +156,7 @@ export function DashboardShell({
               <LogOut className="h-5 w-5"/>
               Sign Out
             </Button>
-          </form>
+          </form>}
         </div>
       </aside>
 

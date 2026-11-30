@@ -3,32 +3,14 @@
 import { useState, useRef, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
-import { Client } from "@gradio/client"
+
 
 interface PracticalTestViewProps {
   userId: string
   theoryScore: number | null
   hasBookedTest: boolean
   isWithinTestWindow: boolean
-}
-
-// ─── Polling helper: wake up a sleeping HF Space, then call predict ───────────
-async function connectWithWakeup(spaceName: string, maxWaitMs = 120_000) {
-  const deadline = Date.now() + maxWaitMs
-  while (Date.now() < deadline) {
-    try {
-      const client = await Client.connect(spaceName, { events: ["data", "status"] })
-      return client
-    } catch (err: any) {
-      const msg = String(err?.message || "")
-      if (msg.includes("503") || msg.includes("loading") || msg.includes("building")) {
-        await new Promise((r) => setTimeout(r, 5_000))
-        continue
-      }
-      throw err
-    }
-  }
-  throw new Error("Space did not wake up within 2 minutes. Please try again.")
+  demo?: boolean
 }
 
 // ─── Timer hook ───────────────────────────────────────────────────────────────
@@ -201,6 +183,7 @@ export function PracticalTestView({
   theoryScore,
   hasBookedTest,
   isWithinTestWindow,
+  demo = false,
 }: PracticalTestViewProps) {
   const router = useRouter()
 
@@ -278,46 +261,52 @@ export function PracticalTestView({
 
   // ── Analyze handlers ──────────────────────────────────────────────────────
   const handleAnalyze = async (type: "face" | "parking" | "road") => {
+    const video = { face: faceVideo, parking: parkingVideo, road: roadVideo }[type]
+    if (!video || isAnalyzing) return
+
     setIsAnalyzing(true)
     setAnalyzingType(type)
     setAnalysisError("")
 
     try {
-      if (type === "face" && faceVideo) {
-        const client = await connectWithWakeup("taimaa47/behavior-seatbelt")
-        const result = await client.predict("/predict_combined_video", {
-          video_file: faceVideo,
-        })
-        const data: any = result.data
-        const scores = Array.isArray(data) ? data[0] : data
+      let scores
+      let outputVideo = null
+      if (demo) {
+        const maximums = [3, 4, 4, 4, 4, 4, 4, 4, 2, 3, 3, 2, 4, 4, 4, 3]
+        const categories = Object.keys(ROAD_NAME_TO_KEY).map((name, index) => ({
+          name, score: 2, max: maximums[index],
+        }))
+        scores = {
+          face: { behavior_score: { score_out_of_2: 2 }, seatbelt_score: { score_out_of_2: 2 } },
+          parking: { alignment: "2/3", stability: "2/2" },
+          road: { categories, achieved_marks: categories.length * 2, total_marks: maximums.reduce((sum, max) => sum + max, 0) },
+        }[type]
+      } else {
+        const form = new FormData()
+        form.set("type", type)
+        form.set("video", video)
+        const response = await fetch("/api/practical-analysis", { method: "POST", body: form })
+        const data = await response.json()
+        if (!response.ok) throw new Error(data.error)
+        scores = data.scores
+        outputVideo = extractVideoUrl(data.outputVideo)
+      }
+
+      if (type === "face") {
         setFaceResult(scores)
-        if (Array.isArray(data) && data[1]) setFaceOutputVideoUrl(extractVideoUrl(data[1]))
+        setFaceOutputVideoUrl(outputVideo)
         setStep(2)
-      } else if (type === "parking" && parkingVideo) {
-        const client = await connectWithWakeup("shahednazzal/parking")
-        const result = await client.predict("/analyze_video", {
-          video_input: parkingVideo,
-        })
-        const data: any = result.data
-        // parking model returns [out_path, report] — report is data[1], video is data[0]
-        const scores = Array.isArray(data) ? data[1] : data
+      } else if (type === "parking") {
         setParkingResult(scores)
-        if (Array.isArray(data) && data[0]) setParkingOutputVideoUrl(extractVideoUrl(data[0]))
+        setParkingOutputVideoUrl(outputVideo)
         setStep(3)
-      } else if (type === "road" && roadVideo) {
-        const client = await connectWithWakeup("shahednazzal/road_model")
-        const result = await client.predict("/process_video", {
-          video_path: roadVideo,
-        })
-        const data: any = result.data
-        // road model returns [out_path, result_dict]
-        const scores = Array.isArray(data) ? data[1] : data
+      } else {
         setRoadResult(scores)
-        if (Array.isArray(data) && data[0]) setRoadOutputVideoUrl(extractVideoUrl(data[0]))
+        setRoadOutputVideoUrl(outputVideo)
         setStep(4)
       }
-    } catch (error: any) {
-      setAnalysisError(error.message || "Failed to connect to AI model. Please try again.")
+    } catch (error) {
+      setAnalysisError(error instanceof Error ? error.message : "Video analysis failed. Please try again.")
     } finally {
       setIsAnalyzing(false)
       setAnalyzingType(null)
@@ -374,6 +363,11 @@ export function PracticalTestView({
 
       // Total Score (100 marks)
       const totalScore = aiTotalScore + manualTotalScore
+
+      if (demo) {
+        router.push("/demo/scores")
+        return
+      }
 
       const supabase = createClient()
 
@@ -462,7 +456,7 @@ export function PracticalTestView({
     <div className="max-w-5xl mx-auto p-6 space-y-6">
       {/* Header */}
       <div className="flex justify-between items-center border-b pb-4">
-        <h1 className="text-3xl font-bold text-gray-800">Practical Test Evaluation</h1>
+        <h1 className="text-3xl font-bold text-gray-800">Practical Test Evaluation</h1>{demo && <p className="mt-2 text-sm text-muted-foreground">Demo analysis uses sample scores. Your video stays in this browser.</p>}
         <div className="flex gap-2">
           {[1, 2, 3, 4].map((s) => (
             <div
@@ -483,7 +477,7 @@ export function PracticalTestView({
           <strong>Error:</strong> {analysisError}
           <br />
           <span className="text-xs text-red-500">
-            If the Space is waking up, please wait ~30 s then try again — the app will retry automatically.
+            You can retry after a minute or choose a shorter video.
           </span>
         </div>
       )}

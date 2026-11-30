@@ -16,7 +16,7 @@ import {
   CardDescription,
 } from "@/components/ui/card"
 
-import { signIn } from "@/app/auth/actions"
+import { resendConfirmation, signIn } from "@/app/auth/actions"
 import { CarFront, Loader2 } from "lucide-react"
 
 function SubmitButton() {
@@ -26,7 +26,7 @@ function SubmitButton() {
     <Button
       type="submit"
       className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
-      disabled={pending}
+      disabled={pending || !supabaseConfigured}
     >
       {pending ? (
         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -37,6 +37,17 @@ function SubmitButton() {
   )
 }
 
+const supabaseConfigured = Boolean(
+  process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+)
+
+const confirmationMessages = {
+  requested: "If your account needs confirmation, check your inbox for a new link.",
+  "missing-email": "Enter the email you used to sign up.",
+  "rate-limited": "Too many requests. Wait a minute before trying again.",
+  failed: "We could not request a new confirmation link. Try again later.",
+}
+
 
 
 
@@ -45,6 +56,8 @@ function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const error = searchParams.get("error")
+  const confirmation = searchParams.get("confirmation")
+  const confirmationMessage = confirmationMessages[confirmation as keyof typeof confirmationMessages]
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-foreground px-4">
@@ -69,6 +82,16 @@ function LoginForm() {
         </CardHeader>
 
         <CardContent>
+          {process.env.NODE_ENV === "development" && (
+            <Button asChild className="mb-4 w-full">
+              <Link href="/demo">Enter demo without signing in</Link>
+            </Button>
+          )}
+          {!supabaseConfigured && (
+            <p role="status" className="mb-4 rounded-lg border p-3 text-sm text-muted-foreground">
+              Sign-in will be available once this local preview is connected to Supabase.
+            </p>
+          )}
           {error && (
             <div className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
               {error}
@@ -129,6 +152,18 @@ function LoginForm() {
 
             <SubmitButton />
           </form>
+
+          {supabaseConfigured && (
+            <details className="mt-4 text-sm" open={Boolean(confirmationMessage) || error === "Email not confirmed"}>
+              <summary className="cursor-pointer font-medium text-primary">Resend confirmation email</summary>
+              {confirmationMessage && <p role="status" className="mt-2">{confirmationMessage}</p>}
+              <form action={resendConfirmation} className="mt-3 flex flex-col gap-2">
+                <Label htmlFor="confirmation-email">Account email</Label>
+                <Input id="confirmation-email" name="email" type="email" autoComplete="email" required />
+                <Button type="submit" variant="outline">Send new link</Button>
+              </form>
+            </details>
+          )}
 
           <p className="mt-4 text-center text-sm text-muted-foreground">
             Don't have an account?{" "}

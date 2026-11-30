@@ -1,8 +1,11 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export default function ChatBubble() {
+  const pathname = usePathname();
+  const demo = pathname === "/demo" || pathname.startsWith("/demo/");
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [chat, setChat] = useState([
@@ -16,22 +19,26 @@ export default function ChatBubble() {
   }, [chat, loading]);
 
   const sendMessage = async () => {
-    if (!message.trim()) return;
+    if (!message.trim() || loading) return;
 
     const newChat = [...chat, { role: "user", content: message }];
     setChat(newChat);
     setMessage("");
     setLoading(true);
 
-    const res = await fetch("/api/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: newChat }),
-    });
-
-    const data = await res.json();
-    setChat([...newChat, { role: "assistant", content: data.reply }]);
-    setLoading(false);
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: newChat, demo }),
+      });
+      const data = await res.json();
+      setChat([...newChat, { role: "assistant", content: data.reply ?? data.error }]);
+    } catch {
+      setChat([...newChat, { role: "assistant", content: "تعذّر الاتصال بالمساعد. حاولي مرة ثانية." }]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleKeyDown = (e) => {

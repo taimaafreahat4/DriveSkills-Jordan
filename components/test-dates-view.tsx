@@ -29,17 +29,21 @@ interface Selection {
 export function TestDatesView({
   theoryDates,
   practicalDates,
-  selections,
+  selections: initialSelections,
   userId,
+  demo = false,
 }: {
   theoryDates: TestDate[]
   practicalDates: TestDate[]
   selections: Selection[]
   userId: string
+  demo?: boolean
 }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [loading, setLoading] = useState<string | null>(null)
+  const [demoSelections, setDemoSelections] = useState<Selection[]>([])
+  const selections = demo ? demoSelections : initialSelections
 
   const selectedTheory = selections.find((s) => s.test_type === "theory")
   const selectedPractical = selections.find((s) => s.test_type === "practical")
@@ -70,6 +74,13 @@ export function TestDatesView({
     testType: "theory" | "practical",
     testDateId: string
   ) => {
+    if (demo) {
+      setDemoSelections((previous) => [
+        ...previous.filter((selection) => selection.test_type !== testType),
+        { id: testDateId, user_id: userId, test_type: testType, test_date_id: testDateId },
+      ])
+      return
+    }
     setLoading(testDateId)
 
     const supabase = createClient()
@@ -107,6 +118,10 @@ toast.info(
   }
 
   const handleCancelBooking = async (selectionId: string) => {
+    if (demo) {
+      setDemoSelections((previous) => previous.filter((selection) => selection.id !== selectionId))
+      return
+    }
     setLoading(selectionId)
 
     const supabase = createClient()

@@ -2,6 +2,24 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function updateSession(request: NextRequest) {
+  if (process.env.NODE_ENV === 'development' && /^(?:\/|\/demo(?:\/.*)?)$/.test(request.nextUrl.pathname)) {
+    return NextResponse.next()
+  }
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  if (!url || !key) {
+    const { pathname } = request.nextUrl
+    const isAccountPage = pathname === '/auth/sign-up' || pathname === '/auth/login'
+    if (pathname === '/' || (isAccountPage && request.method === 'GET')) {
+      return NextResponse.next()
+    }
+
+    return new NextResponse('Supabase setup is required. Configure the project URL and public key in .env.local.', {
+      status: 503,
+    })
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   })
@@ -9,8 +27,8 @@ export async function updateSession(request: NextRequest) {
   // With Fluid compute, don't put this client in a global environment
   // variable. Always create a new one on each request.
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url,
+    key,
     {
       cookies: {
         getAll() {

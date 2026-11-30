@@ -17,12 +17,16 @@ import { useRouter } from "next/navigation"
 function SubmitButton() {
   const { pending } = useFormStatus()
   return (
-    <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={pending}>
+    <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90" disabled={pending || !supabaseConfigured}>
       {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
       Create Account
     </Button>
   )
 }
+
+const supabaseConfigured = Boolean(
+  process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+)
 
 function SignUpForm() {
 
@@ -51,6 +55,16 @@ function SignUpForm() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {process.env.NODE_ENV === "development" && (
+            <Button asChild className="mb-4 w-full">
+              <Link href="/demo">Enter demo without signing up</Link>
+            </Button>
+          )}
+          {!supabaseConfigured && (
+            <p role="status" className="mb-4 rounded-lg border p-3 text-sm text-muted-foreground">
+              Account creation will be available once this local preview is connected to Supabase.
+            </p>
+          )}
           {error && (
             <div className="mb-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
               {error}

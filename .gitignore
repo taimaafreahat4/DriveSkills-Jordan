@@ -6,5 +6,7 @@ __v0_jsx-dev-runtime.ts
 # Common ignores
 node_modules/
 .next/
+.next-local/
+.next-build-check/
 .env*.local
 .DS_Store
