@@ -16,7 +16,7 @@ DriveSkills is a Yarmouk University graduation project for Jordanian driving exa
 
 5. Keep the terminal open and visit [http://localhost:3000](http://localhost:3000). If Next.js prints a different local address, open the address shown in the terminal.
 
-The dashboard opens in **demo mode**. You can explore appointments, the driving game, sample video scores, and sample chat without creating an account or entering API keys. Use [live mode](#configure-live-mode) to set up sign-in, persistent data, real video analysis, and Groq chat.
+The dashboard opens in **demo mode**. You can explore appointments, the driving game, the practical exam walkthrough, and the documented chat answers without creating an account or entering API keys. Use **Driving Analysis** to submit a real clip to the corresponding Hugging Face model. Use [live mode](#configure-live-mode) to set up sign-in, persistent data, real video analysis, and Groq chat.
 
 On Windows, if PowerShell blocks `npm.ps1`, run `npm.cmd ci` and `npm.cmd run dev` instead. To stop the server, press **Ctrl+C** in the terminal.
 
@@ -29,7 +29,7 @@ On Windows, if PowerShell blocks `npm.ps1`, run `npm.cmd ci` and `npm.cmd run de
 | Practical evaluation | Collects videos for driver behavior and seatbelt use, parking, and road driving. The examiner adds the manual assessment. |
 | Driving analysis | Shows a breakdown of the AI and examiner scores by criterion. |
 | Theory training and simulator | Provides practice materials, learning resources, and an interactive driving game. |
-| Chat assistant | Uses Groq in configured environments and provides sample guidance in the local demo without a key. |
+| Chat assistant | Answers supported project questions with source links. With a Groq key, the API can also classify questions that do not match the built-in keywords. |
 
 ## Practical scoring
 
@@ -73,7 +73,7 @@ Keep `.env.local` on your machine. Configure the same environment variables in t
 
 ## Host the demo on Vercel
 
-Import this repository in [Vercel](https://vercel.com/new), keep the **Next.js** preset, and add `DRIVESKILLS_PUBLIC_DEMO=1` in the project's environment variables before deploying. Open the domain Vercel assigns after the build. The hosted demo uses sample scores and can provide sample chat without Supabase or Groq keys.
+Import this repository in [Vercel](https://vercel.com/new), keep the **Next.js** preset, and add `DRIVESKILLS_PUBLIC_DEMO=1` in the project's environment variables before deploying. Open the domain Vercel assigns after the build. The hosted demo can answer documented questions and run on-demand video analysis without Supabase or Groq keys. The practical exam walkthrough uses sample scores.
 
 ## Production
 
@@ -82,7 +82,7 @@ npm run build
 npm start
 ```
 
-Production opens the public homepage by default. With `DRIVESKILLS_PUBLIC_DEMO=1`, it opens the public demo instead. Account pages and real dashboard data still require Supabase. Live video analysis depends on the availability and upload limits of the configured services. The demo exercises the interface with fixture data.
+Production opens the public homepage by default. With `DRIVESKILLS_PUBLIC_DEMO=1`, it opens the public demo instead. Account pages and real dashboard data still require Supabase. Live video analysis depends on the availability and upload limits of the configured services. The practical exam walkthrough uses sample data. For a real model estimate, open **Driving Analysis**, choose a check, and upload a matching clip under 4 MB. The app sends the clip to Hugging Face and shows a message if the Space is unavailable or does not return a usable result.
 
 ## Repository structure
 

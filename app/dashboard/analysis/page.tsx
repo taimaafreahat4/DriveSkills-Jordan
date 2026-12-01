@@ -9,6 +9,7 @@
 // ─────────────────────────────────────────────────────────────
 import { createClient } from "@/lib/supabase/server"
 import { AnalysisDashboard } from "@/components/analysis-dashboard"
+import { LiveDrivingAnalysis } from "@/components/live-driving-analysis"
 
 export default async function AnalysisPage() {
   const supabase = await createClient()
@@ -24,5 +25,5 @@ export default async function AnalysisPage() {
     .eq("user_id", user.id)
     .order("created_at", { ascending: true })
 
-  return <AnalysisDashboard attempts={data ?? []} />
+  return <><LiveDrivingAnalysis /><AnalysisDashboard attempts={data ?? []} /></>
 }

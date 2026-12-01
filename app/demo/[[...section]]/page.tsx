@@ -6,7 +6,7 @@ import DrivingGame from "@/app/dashboard/game2/page"
 import Instructors from "@/app/dashboard/game/page"
 import LearningResources from "@/app/dashboard/book/page"
 import TrainingPage from "@/app/dashboard/training/page"
-import { AnalysisDashboard } from "@/components/analysis-dashboard"
+import { LiveDrivingAnalysis } from "@/components/live-driving-analysis"
 import { PracticalTestView } from "@/components/practical-test-view"
 import { TestDatesView } from "@/components/test-dates-view"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -46,7 +46,7 @@ export default async function DemoPage({ params }: { params: Promise<{ section?:
       content = <PracticalTestView demo userId="demo" theoryScore={theoryScore} hasBookedTest isWithinTestWindow />
       break
     case "analysis":
-      content = <AnalysisDashboard attempts={[{ id: "demo", total_score: 87, ai_total_score: 56, manual_total_score: 31, created_at: new Date().toISOString() }]} />
+      content = <LiveDrivingAnalysis demo />
       break
     case "scores":
       content = <DemoCard title="My Scores">Theory exam: {theoryScore}/100 · Passed. Practical exam: not taken.</DemoCard>

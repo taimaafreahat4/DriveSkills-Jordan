@@ -30,10 +30,10 @@ export default function ChatBubble() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: newChat, demo }),
+        body: JSON.stringify({ question: message, demo }),
       });
       const data = await res.json();
-      setChat([...newChat, { role: "assistant", content: data.reply ?? data.error }]);
+      setChat([...newChat, { role: "assistant", content: data.reply ?? data.error, source: data.source }]);
     } catch {
       setChat([...newChat, { role: "assistant", content: "تعذّر الاتصال بالمساعد. حاولي مرة ثانية." }]);
     } finally {
@@ -249,6 +249,11 @@ export default function ChatBubble() {
             {chat.map((m, i) => (
               <div key={i} className={`msg ${m.role === "user" ? "user" : "bot"}`}>
                 {m.content}
+                {m.source && (
+                  <a href={m.source.url} target="_blank" rel="noreferrer" style={{ display: "block", textDecoration: "underline", marginTop: 6 }}>
+                    {m.source.label}
+                  </a>
+                )}
               </div>
             ))}
             {loading && <div className="msg typing">يكتب...</div>}
